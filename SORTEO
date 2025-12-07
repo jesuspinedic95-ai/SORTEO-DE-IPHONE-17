@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Verificar Boleto - Rasca y Gana</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            max-width: 400px;
+            margin: auto;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 18px;
+            font-size: 16px;
+            background: #006eff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0050c7;
+        }
+
+        #resultado {
+            font-size: 18px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Verificación de Boleto</h2>
+
+        <p>Ingresa el código de tu boleto:</p>
+
+        <input id="campo" type="text" placeholder="Ejemplo: A123">
+        <button onclick="verificar()">Verificar</button>
+
+        <p id="resultado"></p>
+    </div>
+
+    <script>
+        async function verificar() {
+            const codigo = document.getElementById("campo").value.trim();
+            const resultado = document.getElementById("resultado");
+
+            if (codigo === "") {
+                resultado.innerText = "Por favor ingresa un código.";
+                return;
+            }
+
+            resultado.innerText = "Verificando...";
+
+            try {
+                const respuesta = await fetch("https://script.google.com/macros/s/AKfycbyMFO2ErAmT4mfgD1VO4gzksPVI2_jPBRs7D1Hy6IaDPUlSXglGaRfD3cEBkxf_9K71/exec", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ codigo })
+                });
+
+                const data = await respuesta.json();
+
+                if (data.status === "no_existe") {
+                    resultado.innerText = "❌ Código no válido.";
+                } else if (data.status === "usado") {
+                    resultado.innerText = "⚠️ Este boleto ya fue canjeado.";
+                } else if (data.status === "ok") {
+                    resultado.innerHTML = 🎉 ¡Felicidades!<br>Premio: <strong>${data.premio}</strong>;
+                } else {
+                    resultado.innerText = "Error desconocido. Intenta de nuevo.";
+                }
+
+            } catch (error) {
+                resultado.innerText = "Error de conexión. Revisa Google Apps Script.";
+                console.error(error);
+            }
+        }
+    </script>
+
+</body>
+</html>
